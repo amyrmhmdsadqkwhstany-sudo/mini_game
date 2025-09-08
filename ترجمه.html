@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8">
+  <title>مترجم چندزبانه</title>
+  <style>
+    label { margin-right: 10px; }
+    .checkbox-group { margin-bottom: 10px; }
+    textarea { width: 300px; height: 100px; }
+  </style>
+</head>
+<body>
+  <h3>متن خود را وارد کنید:</h3>
+  <textarea id="inputText" placeholder="مثلاً سلام دنیا"></textarea><br><br>
+
+  <div class="checkbox-group">
+    <label><input type="checkbox" name="lang" value="en"> انگلیسی</label>
+    <label><input type="checkbox" name="lang" value="ar"> عربی</label>
+    <label><input type="checkbox" name="lang" value="fr"> فرانسوی</label>
+    <label><input type="checkbox" name="lang" value="ja"> ژاپنی</label>
+  </div>
+
+  <button onclick="translateText()">ترجمه کن</button>
+
+  <h3>نتیجه ترجمه:</h3>
+  <textarea id="outputText" readonly></textarea>
+
+  <script>
+    async function translateText() {
+      const input = document.getElementById("inputText").value.trim();
+      const checkboxes = document.querySelectorAll('input[name="lang"]:checked');
+      const output = document.getElementById("outputText");
+      output.value = "";
+
+      if (!input || checkboxes.length === 0) {
+        output.value = "لطفاً متن و زبان را انتخاب کنید.";
+        return;
+      }
+
+      for (const cb of checkboxes) {
+        const lang = cb.value;
+        try {
+          const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${lang}&dt=t&q=${encodeURIComponent(input)}`);
+          const data = await res.json();
+          const translated = data[0][0][0];
+          output.value += `${cb.nextSibling.textContent.trim()}: ${translated}\n`;
+        } catch (err) {
+          output.value += `${cb.nextSibling.textContent.trim()}: خطا در ترجمه\n`;
+        }
+      }
+    }
+  </script>
+</body>
+</html>
+<h1>اینترنتی هست<h1>
